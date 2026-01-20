@@ -1,10 +1,3 @@
 # imgui-starter
 
-Using the provided code provided here you have a base Dear IMGUI project for Windows and macOS. There is a basic CMakefile in this project that includes the necessary files to create an application that brings up just a basic screen.
-
-You must add a logging system to this code that you will be using THROUGHOUT the quarter. This logging system should do two things.
-
-It should be able to log to a Dear IMGUI debug console
-It should also log its output to a file.
-
-For the submission, make a branch of this repo and submit a new GitHub URL
+I started by trying to get the game log window on the screen before I did anything else. This was relatively easy as Imgui is very well documented and has a very easy to use API. After I was able to draw the log, I added some buttons trying to get it to look like the example we were given and then started working on the logging class. I haven't wrote C++ code in a while so I was a bit rusty but opbject oriented programming came back to me pretty quick. I made a data type for the different log types that I can have: info, warning, error, or game. Then I started adding the logging functionality. It basically works by storing all the logs with their types as a pair in an array, then to draw that I simply loop through this array and print them to the screen with Imgui. The two questions I had were answered already by the professor in the discord because other students had them too. My main question was about the levels of logging which another student had asked about. After I understood how the levels of logging worked it was super simple to implement. In hindsight I could have implemented the log types data type as integers each one corresponding to a level and that might have been better but instead I just wrote a function for each different type of log, then compare the level the user specifies to the level corresponding the that log function call. This required me to have a function for each type of log which is sort of redundant and I might refactor my code at some point. The last thing I did was add colors to the text, I like green for the game logs. 

@@ -1,5 +1,6 @@
 #include "Application.h"
 #include "imgui/imgui.h"
+#include "Logger.h"
 
 namespace ClassGame {
         //
@@ -13,9 +14,11 @@ namespace ClassGame {
         void GameStartUp() 
         {
             // Initialize logging system
-//            Logger& logger = Logger::GetInstance();
-//            logger.LogInfo("Game started successfully");
-//            logger.LogGameEvent("Application initialized");
+            Logger& logger = Logger::GetInstance();
+            logger.SetLevel(1); // 1 - shows all levels of messages, 2 - shows warnings and errors, 3 - only shows errors
+            logger.SetLogFile("log.txt"); // sets the name of the file that stores the logs
+            logger.LogInfo("Game started successfully");
+            logger.LogGameEvent("Application initialized");
         }
 
         //
@@ -29,6 +32,8 @@ namespace ClassGame {
 
             ImGui::Begin("ImGui Log Demo");
             ImGui::LogButtons();
+
+            DrawLogWindow();
 
             if (ImGui::Button("Copy \"Hello, world!\" to clipboard"))
             {
@@ -45,5 +50,53 @@ namespace ClassGame {
         //
         void EndOfTurn() 
         {
+        }
+
+        //
+        // added this function that draws the game log
+        //
+        void DrawLogWindow() {
+            Logger& logger = Logger::GetInstance();
+
+            ImGui::Begin("Game Log");
+
+            if (ImGui::Button("Clear")) {
+                const_cast<std::vector<std::pair<logtype, std::string>>&>(
+                    logger.GetMessages()).clear();
+            }
+
+            ImGui::SameLine();
+            if (ImGui::Button("Test Info"))
+                logger.LogInfo("This is a test info message");
+
+            ImGui::SameLine();
+            if (ImGui::Button("Test Warning"))
+                logger.LogWarning("This is a test warning message");
+
+            ImGui::SameLine();
+            if (ImGui::Button("Test Error"))
+                logger.LogError("This is a test error message");
+
+            ImGui::Separator();
+
+            ImGui::BeginChild("LogRegion", ImVec2(0, 0), false,
+                ImGuiWindowFlags_HorizontalScrollbar);
+
+            const auto& logs = Logger::GetInstance().GetMessages();
+            for (const auto& [logtype, text] : logs) {
+                switch(logtype) {
+                    case logtype::Info : ImGui::TextColored(ImVec4(1,1,1,1), "%s", text.c_str());
+                    break;
+                    case logtype::Warning : ImGui::TextColored(ImVec4(1,1,0,1), "%s", text.c_str());
+                    break;
+                    case logtype::Error : ImGui::TextColored(ImVec4(1,0,0,1), "%s", text.c_str());
+                    break;
+                    case logtype::Game : ImGui::TextColored(ImVec4(0,1,0,1), "%s", text.c_str());
+                    break;
+                }
+            }
+
+            ImGui::EndChild();
+            ImGui::End();
         }
 }
